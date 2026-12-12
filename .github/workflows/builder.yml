@@ -54,6 +54,9 @@ jobs:
         for i in 1 2 3 4; do
           if sudo apt-get install $OPTS $PKGS; then
             echo "依赖安装成功（第 $i 次尝试）"
+            sudo timedatectl set-timezone "$TZ"
+            sudo mkdir -p /workdir
+            sudo chown $USER:$GROUPS /workdir
             exit 0
           fi
           echo "::warning::第 $i 次安装依赖失败，切换镜像源后重试"
@@ -61,12 +64,12 @@ jobs:
             /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null || true
           sleep 21
           sudo apt-get update -o Acquire::Retries=8 || true
+          sudo timedatectl set-timezone "$TZ"
+          sudo mkdir -p /workdir
+          sudo chown $USER:$GROUPS /workdir
         done
         echo "::error::依赖安装连续 4 次失败"
         exit 1
-        sudo timedatectl set-timezone "$TZ"
-        sudo mkdir -p /workdir
-        sudo chown $USER:$GROUPS /workdir
 
     - name: Clone source code
       working-directory: /workdir
